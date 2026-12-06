@@ -29,10 +29,18 @@ npm ci
 echo "==> Gerando prisma Client (OBRIGATÓRIO)"
 npx  prisma generate
 
+# Habilita/desabilita a execução de migrations no deploy (padrão: true)
+# Migrations só CRIAM/ALTERAM, nunca excluem tabelas nem o banco de dados.
+RUN_MIGRATIONS="${RUN_MIGRATIONS:-true}"
+
 echo "==> Rodando migrations (se houver)"
-# Se você não usa migrate em produção, pode comentar essa linha
-# Mas NÃO rode ' db push' em produção
-npx prisma migrate deploy || echo "⚠️ Nenhuma migration pendente ou erro ao aplicar - verifique"
+if [ "$RUN_MIGRATIONS" = "true" ]; then
+  # prisma migrate deploy apenas aplica migrations pendentes.
+  # NÃO use prisma db push nem prisma migrate reset em produção (excluem dados/tabelas).
+  npx prisma migrate deploy || echo "⚠️ Nenhuma migration pendente ou erro ao aplicar - verifique"
+else
+  echo "⏭️ Migrations puladas (RUN_MIGRATIONS=false)"
+fi
 
 echo "==> Build - se falhar aqui, o deploy PARA e não reinicia o PM2"
 npm run build
