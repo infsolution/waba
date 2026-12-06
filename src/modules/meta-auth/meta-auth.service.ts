@@ -210,26 +210,31 @@ export class MetaAuthService {
         this.configService.get<string>('encryption.key'),
       );
 
+      const displayPhoneNumber = phoneNumbers[0]?.display_phone_number || null;
+
       await this.prismaService.whatsappAccount.upsert({
         where: { wabaId },
         update: {
           userAccessToken: encrypted.ciphertext,
           tokenIv: encrypted.iv,
           tokenAuthTag: encrypted.authTag,
-          phoneNumbers: phoneNumbers as any,
-          phoneNumberId, // <-- NOVO: campo próprio pra buscar depois
+          phoneNumberId,
+          phoneNumber: displayPhoneNumber,
           businessId: businessIdFromDto || undefined,
-          tokenExpiresAt, // <-- NOVO: resolve o expiresIn NaN
+          tokenExpiresAt,
+          status: 'CONNECTED',
         },
         create: {
+          userId: dto.userId, // <-- OBRIGATÓRIO no seu model
           wabaId,
+          phoneNumberId,
+          phoneNumber: displayPhoneNumber,
+          businessId: businessIdFromDto,
           userAccessToken: encrypted.ciphertext,
           tokenIv: encrypted.iv,
           tokenAuthTag: encrypted.authTag,
-          phoneNumbers: phoneNumbers as any,
-          phoneNumberId, // <-- NOVO
-          businessId: businessIdFromDto,
-          tokenExpiresAt, // <-- NOVO
+          tokenExpiresAt,
+          status: 'CONNECTED',
         },
       });
 
