@@ -26,10 +26,7 @@ export class WhatsappService {
 
     const account = await this.prismaService.whatsappAccount.findFirst({
       where: {
-        phoneNumber: {
-          path: ['id'],
-          equals: phoneNumberId,
-        } as any,
+        phoneNumberId: phoneNumberId,
       },
     });
 
