@@ -15,7 +15,7 @@ CREATE SCHEMA IF NOT EXISTS "public";
 -- );
 
 -- CreateTable
-CREATE TABLE "WhatsAppAccount" (
+CREATE TABLE "WhatsappAccount" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
     "wabaId" TEXT,
@@ -28,11 +28,11 @@ CREATE TABLE "WhatsAppAccount" (
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "WhatsAppAccount_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "WhatsappAccount_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WhatsAppAccount_wabaId_key" ON "WhatsAppAccount" ("wabaId");
+CREATE UNIQUE INDEX "WhatsappAccount_wabaId_key" ON "WhatsappAccount" ("wabaId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WhatsAppAccount_phoneNumberId_key" ON "WhatsAppAccount" ("phoneNumberId");
+CREATE UNIQUE INDEX "WhatsappAccount_phoneNumberId_key" ON "WhatsappAccount" ("phoneNumberId");
