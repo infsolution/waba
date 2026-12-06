@@ -23,6 +23,7 @@ CREATE TABLE "WhatsappAccount" (
     "phoneNumber" TEXT,
     "businessId" TEXT,
     "userAccessToken" TEXT,
+    "tokenIv" TEXT,
     "tokenAuthTag" TEXT,
     "tokenExpiresAt" TIMESTAMP(3),
     "status" TEXT NOT NULL DEFAULT 'PENDING',
