@@ -9,7 +9,7 @@ datasource db {
   provider = "postgresql"
 }
 
-model WhatsAppAccount {
+model WhatsappAccount {
   id            String   @id @default(cuid())
   userId        String
   wabaId        String?  @unique
@@ -23,5 +23,5 @@ model WhatsAppAccount {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  @@map("WhatsAppAccount")
+  @@map("WhatsappAccount")
 }
