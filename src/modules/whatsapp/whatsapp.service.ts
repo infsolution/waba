@@ -1,4 +1,9 @@
-import { Injectable, HttpException, HttpStatus, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  BadRequestException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { PrismaService } from '../../config/prisma.service';
@@ -15,12 +20,13 @@ export class WhatsappService {
   ) {}
 
   async sendMessage(phoneNumberId: string, dto: SendMessageDto) {
-    const graphApiVersion = this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
+    const graphApiVersion =
+      this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const encryptionKey = this.configService.get<string>('encryption.key');
 
     const account = await this.prismaService.whatsappAccount.findFirst({
       where: {
-        phoneNumbers: {
+        phoneNumber: {
           path: ['id'],
           equals: phoneNumberId,
         } as any,
@@ -28,7 +34,9 @@ export class WhatsappService {
     });
 
     if (!account) {
-      throw new BadRequestException('Phone number ID não encontrado nas contas vinculadas');
+      throw new BadRequestException(
+        'Phone number ID não encontrado nas contas vinculadas',
+      );
     }
 
     const accessToken = this.aesService.decrypt(
@@ -67,7 +75,9 @@ export class WhatsappService {
         data: response.data,
       };
     } catch (error) {
-      const message = error?.response?.data?.error?.message || 'Erro ao enviar mensagem para Meta';
+      const message =
+        error?.response?.data?.error?.message ||
+        'Erro ao enviar mensagem para Meta';
       const status = error?.response?.status || HttpStatus.BAD_GATEWAY;
       throw new HttpException(message, status);
     }
