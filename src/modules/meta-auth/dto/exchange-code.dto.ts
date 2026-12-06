@@ -15,4 +15,8 @@ export class ExchangeCodeDto {
   @IsString()
   @IsOptional()
   business_id?: string;
+
+  @IsString()
+  @IsOptional()
+  userId?: string;
 }
