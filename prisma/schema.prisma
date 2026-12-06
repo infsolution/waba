@@ -17,6 +17,7 @@ model WhatsappAccount {
   phoneNumber   String?
   businessId    String?
   userAccessToken   String?
+  tokenIv       String?
   tokenAuthTag  String?
   tokenExpiresAt DateTime?
   status        String   @default("PENDING")
