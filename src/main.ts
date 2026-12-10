@@ -9,6 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.enableCors({
     origin: 'https://app.clsdev.shop',
     credentials: true,
