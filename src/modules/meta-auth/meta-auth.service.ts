@@ -225,19 +225,16 @@ export class MetaAuthService {
           tokenAuthTag: encrypted.authTag,
           tokenExpiresAt,
           status: 'CONNECTED',
-          user: {
-            connect: { id: userId },
-          },
+          userId: userId,
         },
       });
-    } catch (error) {
-      console.error(
-        '[exchangeCode] Erro crítico na integração com a 【entity-Meta¦canonical_name=Meta】:',
-        error,
-      );
-
+    } catch (error: any) {
       if (error instanceof HttpException) throw error;
-
+      const metaError = error?.response?.data?.error;
+      console.error(
+        '[exchangeCode] Meta error:',
+        JSON.stringify(metaError ?? error?.message),
+      );
       throw new HttpException(
         error?.response?.data?.error?.message ||
           'Falha ao autenticar com a API da 【entity-Meta¦canonical_name=Meta】.',
