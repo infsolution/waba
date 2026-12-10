@@ -4,7 +4,7 @@ import { HttpService } from '@nestjs/axios';
 import { ExchangeCodeDto } from './dto/exchange-code.dto';
 import { PrismaService } from '../../config/prisma.service';
 import { Aes256GcmService } from '../../common/encryption/aes-256-gcm.service';
-import { firstValueFrom } from 'rxjs'; // Adicionado: Método moderno e seguro para tratar as Promises do Axios
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class MetaAuthService {
@@ -15,7 +15,7 @@ export class MetaAuthService {
     private readonly aesService: Aes256GcmService,
   ) {}
 
-  async exchangeCode(dto: ExchangeCodeDto) {
+  async exchangeCode(dto: ExchangeCodeDto, userId: string) {
     const appId = this.configService.get<string>('meta.appId');
     const appSecret = this.configService.get<string>('meta.appSecret');
     const graphApiVersion =
@@ -29,10 +29,19 @@ export class MetaAuthService {
       );
     }
 
+    if (!userId) {
+      throw new HttpException(
+        'Usuário não autenticado.',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+
     try {
       console.log(
         '[exchangeCode] code inicio:',
         dto.code?.substring(0, 8),
+        '| userId:',
+        userId,
         '| waba_id dto:',
         dto.waba_id,
         '| phone_number_id dto:',
@@ -41,7 +50,7 @@ export class MetaAuthService {
         dto.business_id,
       );
 
-      // PASSO 1: code -> short-lived user token (Corrigido usando firstValueFrom)
+      // PASSO 1: code -> short-lived user token
       const shortTokenRes = await firstValueFrom(
         this.httpService.get(
           `https://graph.facebook.com/${graphApiVersion}/oauth/access_token`,
@@ -79,7 +88,7 @@ export class MetaAuthService {
       );
 
       const accessToken = longTokenRes.data?.access_token;
-      const expiresIn = longTokenRes.data?.expires_in; // em segundos, ~60 dias
+      const expiresIn = longTokenRes.data?.expires_in;
       const tokenExpiresAt = expiresIn
         ? new Date(Date.now() + expiresIn * 1000)
         : null;
@@ -110,7 +119,6 @@ export class MetaAuthService {
       let phoneNumberId = dto.phone_number_id;
       const businessIdFromDto = dto.business_id;
 
-      // Tentativa 2: veio business_id, usa ele direto
       if (!wabaId && businessIdFromDto) {
         console.log(
           '[exchangeCode] Tentativa 2 - buscando WABA via business_id:',
@@ -208,27 +216,31 @@ export class MetaAuthService {
           status: 'CONNECTED',
         },
         create: {
-          userId: dto.userId,
           wabaId,
           phoneNumberId,
           phoneNumber: displayPhoneNumber,
-          businessId: businessIdFromDto,
+          businessId: businessIdFromDto ?? null,
           userAccessToken: encrypted.ciphertext,
           tokenIv: encrypted.iv,
-          tokenAuthTag: encrypted.authTag, // Certifique-se de fechar o objeto 'create' aqui
+          tokenAuthTag: encrypted.authTag,
+          tokenExpiresAt,
           status: 'CONNECTED',
+          user: {
+            connect: { id: userId },
+          },
         },
       });
     } catch (error) {
       console.error(
-        '[exchangeCode] Erro crítico na integração com a Meta:',
-        error?.response?.data || error.message,
+        '[exchangeCode] Erro crítico na integração com a 【entity-Meta¦canonical_name=Meta】:',
+        error,
       );
 
-      // Captura o erro do Axios de forma limpa para não dar crash na API
+      if (error instanceof HttpException) throw error;
+
       throw new HttpException(
         error?.response?.data?.error?.message ||
-          'Falha ao autenticar com a API da Meta.',
+          'Falha ao autenticar com a API da 【entity-Meta¦canonical_name=Meta】.',
         error?.status || HttpStatus.BAD_GATEWAY,
       );
     }
