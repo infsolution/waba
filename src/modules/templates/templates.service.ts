@@ -1,4 +1,9 @@
-import { Injectable, HttpException, HttpStatus, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  BadRequestException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { PrismaService } from '../../config/prisma.service';
@@ -33,17 +38,21 @@ export class TemplatesService {
   }
 
   async list(wabaId: string, query: ListTemplatesQuery) {
-    const graphApiVersion = this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
+    const graphApiVersion =
+      this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const accessToken = await this.getTokenForWaba(wabaId);
 
     try {
       const response = await this.httpService
-        .get(`https://graph.facebook.com/${graphApiVersion}/${wabaId}/message_templates`, {
-          params: {
-            access_token: accessToken,
-            fields: query.fields || 'name,language,status,category',
+        .get(
+          `https://graph.facebook.com/${graphApiVersion}/${wabaId}/message_templates`,
+          {
+            params: {
+              access_token: accessToken,
+              fields: query.fields || 'name,language,status,category',
+            },
           },
-        })
+        )
         .toPromise();
 
       return {
@@ -51,18 +60,22 @@ export class TemplatesService {
         data: response.data,
       };
     } catch (error) {
-      const message = error?.response?.data?.error?.message || 'Erro ao listar templates';
+      const message =
+        error?.response?.data?.error?.message || 'Erro ao listar templates';
       const status = error?.response?.status || HttpStatus.BAD_GATEWAY;
       throw new HttpException(message, status);
     }
   }
 
   async create(wabaId: string, dto: CreateTemplateDto) {
-    const graphApiVersion = this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
+    const graphApiVersion =
+      this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const accessToken = await this.getTokenForWaba(wabaId);
 
     if (!dto.name || !dto.language || !dto.category) {
-      throw new BadRequestException('Campos obrigatórios: name, language, category');
+      throw new BadRequestException(
+        'Campos obrigatórios: name, language, category',
+      );
     }
 
     const payload: any = {
@@ -71,8 +84,8 @@ export class TemplatesService {
       category: dto.category,
     };
 
-    if (dto.components_format) {
-      payload.components = dto.components_format;
+    if (dto.components) {
+      payload.components = dto.components;
     }
 
     try {
@@ -94,7 +107,9 @@ export class TemplatesService {
         data: response.data,
       };
     } catch (error) {
-      const message = error?.response?.data?.error?.message || 'Erro ao criar template';
+      const message =
+        error?.response?.data?.error?.message || 'Erro ao criar template';
+      console.log('[Template error]' + message);
       const status = error?.response?.status || HttpStatus.BAD_GATEWAY;
       throw new HttpException(message, status);
     }
