@@ -19,7 +19,11 @@ export class WhatsappService {
     private readonly aesService: Aes256GcmService,
   ) {}
 
-  async sendMessage(phoneNumberId: string, dto: SendMessageDto) {
+  async sendMessage(
+    phoneNumberId: string,
+    dto: SendMessageDto,
+    userId: string,
+  ) {
     const graphApiVersion =
       this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const encryptionKey = this.configService.get<string>('encryption.key');
@@ -27,6 +31,7 @@ export class WhatsappService {
     const account = await this.prismaService.whatsappAccount.findFirst({
       where: {
         phoneNumberId: phoneNumberId,
+        userId,
       },
     });
 
