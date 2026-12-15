@@ -19,6 +19,69 @@ export class WhatsappService {
     private readonly aesService: Aes256GcmService,
   ) {}
 
+  async registerPhoneNumber(userId: string, wabaId: string, pin: string) {
+    const graphApiVersion =
+      this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
+    const encryptionKey = this.configService.get<string>('encryption.key');
+
+    const account = await this.prismaService.whatsappAccount.findFirst({
+      where: { userId, wabaId },
+    });
+
+    if (!account?.phoneNumberId) {
+      throw new BadRequestException(
+        'phone_number_id não encontrado para essa WABA. Refaça o Embedded Signup.',
+      );
+    }
+
+    if (!account.userAccessToken || !account.tokenIv || !account.tokenAuthTag) {
+      throw new BadRequestException('Token da WABA não encontrado.');
+    }
+
+    const accessToken = this.aesService.decrypt(
+      account.userAccessToken,
+      encryptionKey,
+      account.tokenIv,
+      account.tokenAuthTag,
+    );
+
+    let data: any;
+    try {
+      const response = await this.httpService
+        .post(
+          `https://graph.facebook.com/${graphApiVersion}/${account.phoneNumberId}/register`,
+          {
+            messaging_product: 'whatsapp',
+            pin,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            },
+          },
+        )
+        .toPromise();
+      data = response.data;
+    } catch (error) {
+      const message =
+        error?.response?.data?.error?.message ||
+        'Falha ao registrar número na Meta';
+      const status = error?.response?.status || HttpStatus.BAD_GATEWAY;
+      throw new HttpException(message, status);
+    }
+
+    await this.prismaService.whatsappAccount.update({
+      where: { id: account.id },
+      data: { status: 'REGISTERED' },
+    });
+
+    return {
+      success: true,
+      data,
+    };
+  }
+
   async sendMessage(
     phoneNumberId: string,
     dto: SendMessageDto,
