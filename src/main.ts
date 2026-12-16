@@ -10,6 +10,7 @@ async function bootstrap() {
   // Otimizado: Tipando o app e passando a configuração de proxy diretamente na criação
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: true,
+    rawBody: true,
   });
 
   // Ativa o trust proxy diretamente no Express integrado do NestJS antes de qualquer middleware
