@@ -4,6 +4,7 @@ export default () => ({
   meta: {
     appId: process.env.META_APP_ID || '',
     appSecret: process.env.META_APP_SECRET || '',
+    verifyToken: process.env.META_VERIFY_TOKEN,
     graphApiVersion: process.env.META_GRAPH_API_VERSION || 'v21.0',
     graphBaseUrl: (wabaId?: string) =>
       `https://graph.facebook.com/${process.env.META_GRAPH_API_VERSION || 'v21.0'}${wabaId ? `/${wabaId}` : ''}`,

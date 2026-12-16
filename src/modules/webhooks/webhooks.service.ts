@@ -18,11 +18,9 @@ export class WebhooksService {
 
   // GET /v1/webhooks/whatsapp
   verify(mode: string, verifyToken: string, challenge: string, res: Response) {
-    // NÃO é o appSecret. É o token que você cadastra no painel da 【entity-Meta¦canonical_name=Meta】.
+    // NÃO é o appSecret. É o token que você cadastra no painel da Meta.
     // .env: META_VERIFY_TOKEN=meu_token_secreto_123
-    const expected = this.configService.get<string>(
-      '【entity-meta¦canonical_name=Meta】.verifyToken',
-    );
+    const expected = this.configService.get<string>('meta.verifyToken');
 
     if (mode === 'subscribe' && verifyToken === expected) {
       return res.status(HttpStatus.OK).send(challenge);
