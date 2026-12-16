@@ -24,7 +24,7 @@ export class WebhooksController {
     @Query('hub.challenge') challenge: string,
     @Res() res: Response,
   ) {
-    return this.webhooksService.verify(mode, verifyToken, challenge, req, res);
+    return this.webhooksService.verify(mode, verifyToken, challenge, res);
   }
 
   @Post('webhooks/meta')
