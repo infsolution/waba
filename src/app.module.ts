@@ -25,7 +25,6 @@ import { AuthModule as AppAuthModule } from './modules/auth/auth.module';
     WhatsappModule,
     TemplatesModule,
     ComplianceModule,
-    WebhooksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
