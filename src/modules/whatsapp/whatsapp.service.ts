@@ -135,6 +135,66 @@ export class WhatsappService {
         )
         .toPromise();
 
+      const sent = response.data as {
+        messages?: Array<{ id: string }>;
+        contacts?: Array<{ wa_id: string }>;
+      };
+      const wamid = sent.messages?.[0]?.id;
+      const waId = sent.contacts?.[0]?.wa_id ?? dto.to;
+      const body =
+        dto.type === 'template'
+          ? `[template: ${dto.template?.name ?? 'unknown'}]`
+          : dto.type === 'text'
+            ? typeof dto.text?.body === 'string'
+              ? dto.text.body
+              : ''
+            : `[${dto.type}]`;
+
+      try {
+        if (!account.wabaId) {
+          console.warn('[whatsapp] wabaId ausente; gravação de saída ignorada');
+        } else {
+          const conversation = await this.prismaService.conversation.upsert({
+            where: {
+              phoneNumberId_waId: {
+                phoneNumberId,
+                waId,
+              },
+            },
+            create: {
+              userId,
+              wabaId: account.wabaId,
+              phoneNumberId,
+              waId,
+            },
+            update: {},
+          });
+
+          if (wamid) {
+            await this.prismaService.message.upsert({
+              where: { wabaMessageId: wamid },
+              create: {
+                conversationId: conversation.id,
+                wabaMessageId: wamid,
+                direction: 'OUTBOUND',
+                type: dto.type,
+                body,
+                status: 'accepted',
+                rawPayload: sent,
+              },
+              update: {},
+            });
+          }
+
+          await this.prismaService.conversation.update({
+            where: { id: conversation.id },
+            data: { lastMessageAt: new Date() },
+          });
+        }
+      } catch (error) {
+        console.error('[whatsapp] falha ao gravar mensagem de saída', error);
+      }
+
       return {
         success: true,
         data: response.data,

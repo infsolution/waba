@@ -11,6 +11,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { WhatsappModule } from './modules/whatsapp/whatsapp.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
+import { ConversationsModule } from './conversations/conversations.module';
 import { AuthModule as AppAuthModule } from './modules/auth/auth.module';
 
 @Module({
@@ -25,6 +26,7 @@ import { AuthModule as AppAuthModule } from './modules/auth/auth.module';
     WhatsappModule,
     TemplatesModule,
     ComplianceModule,
+    ConversationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

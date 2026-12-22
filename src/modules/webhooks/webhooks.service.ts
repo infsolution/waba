@@ -122,10 +122,17 @@ export class WebhooksService {
 
         // 2. STATUS das mensagens QUE VOCÊ ENVIOU (sent/delivered/read/failed)
         for (const st of value?.statuses ?? []) {
-          await this.prismaService.message.updateMany({
+          const { count } = await this.prismaService.message.updateMany({
             where: { wabaMessageId: st.id },
             data: { status: st.status },
           });
+
+          if (count === 0) {
+            console.warn(
+              '[webhook] status para mensagem não encontrada',
+              st.id,
+            );
+          }
         }
       }
     }
