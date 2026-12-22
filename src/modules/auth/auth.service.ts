@@ -9,6 +9,7 @@ import { PrismaService } from '../../config/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -48,6 +49,24 @@ export class AuthService {
     });
     if (!user) throw new UnauthorizedException('User not found');
     return user;
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await (this.prisma as any).user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) throw new UnauthorizedException('User not found');
+
+    const ok = await bcrypt.compare(dto.oldPassword, user.password);
+    if (!ok) throw new UnauthorizedException('Senha antiga inválida');
+
+    const hashed = await bcrypt.hash(dto.newPassword, 10);
+    await (this.prisma as any).user.update({
+      where: { id: userId },
+      data: { password: hashed },
+    });
+
+    return { message: 'Senha alterada com sucesso' };
   }
 
   async refresh(refreshToken: string) {
