@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   HttpStatus,
   ForbiddenException,
   UnauthorizedException,
@@ -15,6 +16,8 @@ export class WebhooksService {
     private readonly configService: ConfigService,
     private readonly prismaService: PrismaService,
   ) {}
+
+  private readonly logger = new Logger(WebhooksService.name);
 
   // GET /v1/webhooks/whatsapp
   verify(mode: string, verifyToken: string, challenge: string, res: Response) {
@@ -79,6 +82,10 @@ export class WebhooksService {
         await this.prismaService.webhookEvent.create({
           data: { wabaId, eventType: field, rawPayload: change },
         });
+
+        this.logger.log(
+          `Webhook recebido: field=${field} phone_number_id=${value?.metadata?.phone_number_id ?? '-'} from=${value?.messages?.[0]?.from ?? '-'}`,
+        );
 
         if (field !== 'messages') continue;
 

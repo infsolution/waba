@@ -5,6 +5,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { WhatsappService } from './whatsapp.service';
 import { PrismaService } from '../../config/prisma.service';
 import { Aes256GcmService } from '../../common/encryption/aes-256-gcm.service';
+import { MetaAuthService } from '../meta-auth/meta-auth.service';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 const accountFixture = {
@@ -53,6 +54,10 @@ describe('WhatsappService.registerPhoneNumber', () => {
         { provide: HttpService, useValue: { post: httpPost } },
         { provide: PrismaService, useValue: prisma },
         { provide: Aes256GcmService, useValue: { decrypt } },
+        {
+          provide: MetaAuthService,
+          useValue: { subscribeAppToWaba: jest.fn<() => Promise<void>>().mockResolvedValue(undefined) },
+        },
       ],
     }).compile();
 

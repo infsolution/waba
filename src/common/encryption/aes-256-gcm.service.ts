@@ -8,7 +8,10 @@ export class Aes256GcmService {
   private readonly ivLength = 12;
   private readonly authTagLength = 16;
 
-  encrypt(plaintext: string, key: string): { ciphertext: string; iv: string; authTag: string } {
+  encrypt(
+    plaintext: string,
+    key: string,
+  ): { ciphertext: string; iv: string; authTag: string } {
     const keyHash = crypto.createHash('sha256').update(key).digest();
     const iv = crypto.randomBytes(this.ivLength);
 
@@ -27,7 +30,12 @@ export class Aes256GcmService {
     };
   }
 
-  decrypt(ciphertext: string, key: string, iv: string, authTag: string): string {
+  decrypt(
+    ciphertext: string,
+    key: string,
+    iv: string,
+    authTag: string,
+  ): string {
     const keyHash = crypto.createHash('sha256').update(key).digest();
     const ivBuffer = Buffer.from(iv, 'hex');
     const authTagBuffer = Buffer.from(authTag, 'hex');

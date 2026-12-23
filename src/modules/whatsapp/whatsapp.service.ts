@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   HttpException,
   HttpStatus,
   BadRequestException,
@@ -8,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { PrismaService } from '../../config/prisma.service';
 import { Aes256GcmService } from '../../common/encryption/aes-256-gcm.service';
+import { MetaAuthService } from '../meta-auth/meta-auth.service';
 import { SendMessageDto } from './dto/send-message.dto';
 
 @Injectable()
@@ -17,7 +19,10 @@ export class WhatsappService {
     private readonly httpService: HttpService,
     private readonly prismaService: PrismaService,
     private readonly aesService: Aes256GcmService,
+    private readonly metaAuthService: MetaAuthService,
   ) {}
+
+  private readonly logger = new Logger(WhatsappService.name);
 
   async registerPhoneNumber(userId: string, wabaId: string, pin: string) {
     const graphApiVersion =
@@ -75,6 +80,18 @@ export class WhatsappService {
       where: { id: account.id },
       data: { status: 'REGISTERED' },
     });
+
+    // Assinar app na WABA para habilitar recebimento de mensagens via webhook
+    try {
+      await this.metaAuthService.subscribeAppToWaba(wabaId, accessToken);
+    } catch (error: any) {
+      const metaResponse = error?.response?.data;
+      this.logger.error(
+        `[registerPhoneNumber] Falha ao assinar app na WABA ${wabaId}: ${JSON.stringify(
+          metaResponse ?? error?.message,
+        )}`,
+      );
+    }
 
     return {
       success: true,

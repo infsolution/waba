@@ -1,4 +1,4 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, Logger, HttpException, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { ExchangeCodeDto } from './dto/exchange-code.dto';
@@ -14,6 +14,8 @@ export class MetaAuthService {
     private readonly prismaService: PrismaService,
     private readonly aesService: Aes256GcmService,
   ) {}
+
+  private readonly logger = new Logger(MetaAuthService.name);
 
   async exchangeCode(dto: ExchangeCodeDto, userId: string) {
     const appId = this.configService.get<string>('meta.appId');
@@ -203,7 +205,7 @@ export class MetaAuthService {
       const displayPhoneNumber = phoneNumbers[0]?.display_phone_number || null;
 
       // Salvando no banco de dados com tratamento completo
-      return await this.prismaService.whatsappAccount.upsert({
+      const savedAccount = await this.prismaService.whatsappAccount.upsert({
         where: { wabaId },
         update: {
           userAccessToken: encrypted.ciphertext,
@@ -228,6 +230,25 @@ export class MetaAuthService {
           userId: userId,
         },
       });
+
+      // PASSO 5: assinar app na WABA para habilitar recebimento de mensagens via webhook
+      // Idempotente: WABA já assinada retorna success=true sem erro de duplicidade.
+      try {
+        await this.subscribeAppToWaba(wabaId, accessToken);
+      } catch (subscribeError: any) {
+        const metaResponse = subscribeError?.response?.data;
+        this.logger.error(
+          `[exchangeCode] Falha ao assinar app na WABA ${wabaId}: ${JSON.stringify(
+            metaResponse ?? subscribeError?.message,
+          )}`,
+        );
+        throw new HttpException(
+          'Conta conectada, mas falha ao ativar recebimento de mensagens. Tente conectar novamente.',
+          HttpStatus.BAD_GATEWAY,
+        );
+      }
+
+      return savedAccount;
     } catch (error: any) {
       if (error instanceof HttpException) throw error;
       const metaError = error?.response?.data?.error;
@@ -241,5 +262,31 @@ export class MetaAuthService {
         error?.status || HttpStatus.BAD_GATEWAY,
       );
     }
+  }
+
+  async subscribeAppToWaba(wabaId: string, accessToken: string): Promise<void> {
+    const graphApiVersion =
+      this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
+    const url = `https://graph.facebook.com/${graphApiVersion}/${wabaId}/subscribed_apps`;
+
+    const response = await firstValueFrom(
+      this.httpService.post(
+        url,
+        {},
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      ),
+    );
+
+    const data = response.data as { success?: boolean };
+
+    if (data?.success !== true) {
+      throw new Error(
+        `Falha ao assinar app na WABA ${wabaId}: HTTP ${response.status} ${JSON.stringify(data)}`,
+      );
+    }
+
+    this.logger.log(`App assinado na WABA ${wabaId} (subscribed_apps ok)`);
   }
 }

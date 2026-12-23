@@ -12,7 +12,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('jwt.secret'),
-        signOptions: { expiresIn: configService.get<string>('jwt.expiresIn') as any },
+        signOptions: {
+          expiresIn: configService.get<string>('jwt.expiresIn') as any,
+        },
       }),
       inject: [ConfigService],
     }),
