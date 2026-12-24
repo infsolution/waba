@@ -11,7 +11,7 @@ export class MetaAuthController {
   @Post('exchange-code')
   async exchangeCode(@Body() dto: ExchangeCodeDto, @Request() req: any) {
     // Ajuste conforme seu JwtStrategy: req.user.sub ou req.user.id ou req.user.userId
-    const userId = req.user?.sub ?? req.user?.id ?? req.user?.userId;
+    const userId = req.user?.id;
     return this.metaAuthService.exchangeCode(dto, userId);
   }
 }

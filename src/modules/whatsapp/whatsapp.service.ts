@@ -4,6 +4,7 @@ import {
   HttpException,
   HttpStatus,
   BadRequestException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
@@ -25,6 +26,10 @@ export class WhatsappService {
   private readonly logger = new Logger(WhatsappService.name);
 
   async registerPhoneNumber(userId: string, wabaId: string, pin: string) {
+    if (!userId) {
+      throw new UnauthorizedException('Usuário não identificado no token.');
+    }
+
     const graphApiVersion =
       this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const encryptionKey = this.configService.get<string>('encryption.key');
@@ -104,6 +109,10 @@ export class WhatsappService {
     dto: SendMessageDto,
     userId: string,
   ) {
+    if (!userId) {
+      throw new UnauthorizedException('Usuário não identificado no token.');
+    }
+
     const graphApiVersion =
       this.configService.get<string>('meta.graphApiVersion') || 'v21.0';
     const encryptionKey = this.configService.get<string>('encryption.key');

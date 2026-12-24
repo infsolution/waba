@@ -21,7 +21,7 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   me(@Req() req: any) {
-    return this.authService.getMe(req.user.userId);
+    return this.authService.getMe(req.user.id);
   }
 
   @Post('register')
@@ -46,6 +46,6 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
-    return this.authService.changePassword(req.user.userId, dto);
+    return this.authService.changePassword(req.user.id, dto);
   }
 }

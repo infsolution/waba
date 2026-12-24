@@ -26,7 +26,7 @@ export class WhatsappController {
     @Req() req: any,
   ) {
     return this.whatsappService.registerPhoneNumber(
-      req.user.userId ?? req.user.sub ?? req.user.id,
+      req.user.id,
       wabaId,
       dto.pin,
     );
